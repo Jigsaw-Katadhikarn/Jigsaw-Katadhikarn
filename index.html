@@ -239,13 +239,13 @@ function show(name){
 /* =====================================================================
    ส่วนที่ 2 : เชื่อมต่อฐานข้อมูล Turso ผ่าน HTTP API (/v2/pipeline)
    ===================================================================== */
-// ไม่มี URL / Token ในโค้ดนี้อีกแล้ว — เก็บไว้ที่เซิร์ฟเวอร์ (Netlify) เท่านั้น
+// ไม่มี URL / Token ในโค้ดนี้อีกแล้ว — เก็บไว้ที่เซิร์ฟเวอร์ (Vercel) เท่านั้น
 const DB = { ready: false };
 
-// ส่งคำสั่งไปที่ Netlify Function  (ฟังก์ชันนั้นจะต่อ Turso แทนเรา)
+// ส่งคำสั่งไปที่ Vercel Function  (ฟังก์ชันนั้นจะต่อ Turso แทนเรา)
 // ใช้ ? แทนค่าที่ส่งเข้ามาเสมอ (กัน SQL Injection)
 async function sql(query, params = []){
-  const res = await fetch('/.netlify/functions/db', {
+  const res = await fetch('/api/db', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ q: query, args: params })
@@ -259,7 +259,7 @@ async function sql(query, params = []){
 
 // ให้เซิร์ฟเวอร์สร้างตารางถ้ายังไม่มี (ดูโครงสร้างใน schema.sql)
 async function initTables(){
-  const res = await fetch('/.netlify/functions/db', {
+  const res = await fetch('/api/db', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'init' })
@@ -674,7 +674,7 @@ function refreshSetupForm(){
   $('name2Box').hidden = state.mode !== 'turn';
   $('codeBox').hidden = !(online && role === 'guest');
   $('puzzleOpts').hidden = online && role === 'guest';
-  $('setupMsg').textContent = online && !DB.ready ? 'โหมดนี้ต้องเชื่อมต่อฐานข้อมูลได้ก่อน (ตรวจสอบการตั้งค่าบน Netlify)' : '';
+  $('setupMsg').textContent = online && !DB.ready ? 'โหมดนี้ต้องเชื่อมต่อฐานข้อมูลได้ก่อน (ตรวจสอบการตั้งค่าบน Vercel)' : '';
 }
 document.querySelectorAll('input[name=mode], input[name=role]').forEach(el => el.onchange = refreshSetupForm);
 
